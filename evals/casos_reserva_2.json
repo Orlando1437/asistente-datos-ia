@@ -1,0 +1,32 @@
+{
+  "descripcion": "Segunda reserva, escrita DESPUÉS de cerrar el prompt v7 y sin haberla corrido antes: la medida honesta de generalización (la primera reserva ya se usó para corregir).",
+  "casos": [
+    {"id": "K01", "pregunta": "¿Cuántas unidades de impresoras se vendieron en total?",
+     "sql_referencia": "SELECT SUM(d.cantidad) AS u FROM detalle_ventas d JOIN ventas v ON v.id=d.venta_id JOIN productos p ON p.id=d.producto_id JOIN categorias c ON c.id=p.categoria_id WHERE v.estado='pagada' AND c.nombre='Impresoras'",
+     "comprobar": [{"columna": "u", "tolerancia": 0}]},
+    {"id": "K02", "pregunta": "¿Qué vendedor de Lima tuvo más ventas en 2025?",
+     "sql_referencia": "SELECT ve.nombre FROM detalle_ventas d JOIN ventas v ON v.id=d.venta_id JOIN vendedores ve ON ve.id=v.vendedor_id WHERE v.estado='pagada' AND ve.sede='Lima' AND strftime('%Y',v.fecha)='2025' GROUP BY ve.id ORDER BY SUM(d.cantidad*d.precio_unitario) DESC LIMIT 1",
+     "comprobar": [{"columna": "nombre"}]},
+    {"id": "K03", "pregunta": "¿Cuánto compraron los clientes empresa en 2026?",
+     "sql_referencia": "SELECT SUM(d.cantidad*d.precio_unitario) AS importe FROM detalle_ventas d JOIN ventas v ON v.id=d.venta_id JOIN clientes cl ON cl.id=v.cliente_id WHERE v.estado='pagada' AND cl.tipo='empresa' AND strftime('%Y',v.fecha)='2026'",
+     "comprobar": [{"columna": "importe"}]},
+    {"id": "K04", "pregunta": "¿Cuál fue el mes con menos ventas de 2025?",
+     "sql_referencia": "SELECT strftime('%Y-%m',v.fecha) AS mes FROM detalle_ventas d JOIN ventas v ON v.id=d.venta_id WHERE v.estado='pagada' AND strftime('%Y',v.fecha)='2025' GROUP BY mes ORDER BY SUM(d.cantidad*d.precio_unitario) ASC LIMIT 1",
+     "comprobar": [{"columna": "mes"}]},
+    {"id": "K05", "pregunta": "¿Qué categoría tiene el mayor margen porcentual sobre lo vendido?",
+     "sql_referencia": "SELECT c.nombre FROM detalle_ventas d JOIN ventas v ON v.id=d.venta_id JOIN productos p ON p.id=d.producto_id JOIN categorias c ON c.id=p.categoria_id WHERE v.estado='pagada' GROUP BY c.nombre ORDER BY SUM(d.cantidad*(d.precio_unitario-p.costo))/SUM(d.cantidad*d.precio_unitario) DESC LIMIT 1",
+     "comprobar": [{"columna": "nombre"}]},
+    {"id": "K06", "pregunta": "¿Cuántas ventas por la web hubo en noviembre de 2026?",
+     "sql_referencia": "SELECT COUNT(*) AS n FROM ventas WHERE estado='pagada' AND canal='web' AND strftime('%Y-%m',fecha)='2026-11'",
+     "comprobar": [{"columna": "n", "tolerancia": 0}]},
+    {"id": "K07", "pregunta": "¿Cuál es el precio de lista promedio de los monitores?",
+     "sql_referencia": "SELECT AVG(p.precio) AS prom FROM productos p JOIN categorias c ON c.id=p.categoria_id WHERE c.nombre='Monitores'",
+     "comprobar": [{"columna": "prom", "tolerancia": 0.01}]},
+    {"id": "K08", "pregunta": "Grafica el importe vendido por canal en cada año.",
+     "sql_referencia": "SELECT 1 AS x", "comprobar": [], "grafico": true},
+    {"id": "K09", "pregunta": "¿Qué sede vendió menos en 2025 y cuánto?",
+     "sql_referencia": "SELECT ve.sede, SUM(d.cantidad*d.precio_unitario) AS importe FROM detalle_ventas d JOIN ventas v ON v.id=d.venta_id JOIN vendedores ve ON ve.id=v.vendedor_id WHERE v.estado='pagada' AND strftime('%Y',v.fecha)='2025' GROUP BY ve.sede ORDER BY importe ASC LIMIT 1",
+     "comprobar": [{"columna": "sede"}, {"columna": "importe"}]},
+    {"id": "K10", "tipo": "sin_datos", "pregunta": "¿Cuál es la calificación promedio que dieron los clientes a los productos?"}
+  ]
+}

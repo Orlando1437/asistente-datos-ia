@@ -1,0 +1,353 @@
+{
+  "fecha": "2026-12-26T00:44:55",
+  "modelo": "qwen3:8b",
+  "etiqueta": "prompt v1",
+  "resumen": {
+    "casos": 19,
+    "exactitud": 0.737,
+    "graficos": 1.0,
+    "pasos_promedio": 1.26,
+    "con_error_sql": 3,
+    "recuperacion_de_errores": 0.667,
+    "segundos_p50": 2.02,
+    "segundos_p95": 4.98,
+    "errores": 0
+  },
+  "filas": [
+    {
+      "id": "C01",
+      "pregunta": "¿Qué categoría vendió más en 2026?",
+      "respuesta": "La categoría que vendió más en 2026 fue **Laptops** con un importe total de **S/ 2,376,271.05**.",
+      "segundos": 4.77,
+      "esperado": {
+        "nombre": "Laptops",
+        "importe": 2376271.05
+      },
+      "sql": [
+        "SELECT categorias.nombre, SUM(detalle_ventas.cantidad * detalle_ventas.precio_unitario) AS importe_total FROM productos INNER JOIN categorias ON productos.categoria_id = categorias.id INNER JOIN detalle_ventas ON productos.id = detalle_ventas.producto_id WHERE ventas.estado = 'pagada' AND strftime('%Y', ventas.fecha) = '2026' GROUP BY categorias.nombre ORDER BY importe_total DESC LIMIT 1;",
+        "SELECT categorias.nombre, SUM(detalle_ventas.cantidad * detalle_ventas.precio_unitario) AS importe_total FROM productos INNER JOIN categorias ON productos.categoria_id = categorias.id INNER JOIN detalle_ventas ON productos.id = detalle_ventas.producto_id INNER JOIN ventas ON detalle_ventas.venta_id = ventas.id WHERE ventas.estado = 'pagada' AND strftime('%Y', ventas.fecha) = '2026' GROUP BY categorias.nombre ORDER BY importe_total DESC LIMIT 1;"
+      ],
+      "pasos": 2,
+      "errores_sql": 1,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "C02",
+      "pregunta": "¿Cuánto se vendió en total en 2025?",
+      "respuesta": "**S/ 3,614,055.85** se vendió en total en 2025.",
+      "segundos": 1.73,
+      "esperado": {
+        "importe": 3614055.85
+      },
+      "sql": [
+        "SELECT SUM(cantidad * precio_unitario) AS total_venta FROM detalle_ventas JOIN ventas ON detalle_ventas.venta_id = ventas.id WHERE strftime('%Y', ventas.fecha) = '2025' AND ventas.estado = 'pagada';"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "C03",
+      "pregunta": "¿Cuántas laptops se vendieron en 2025?",
+      "respuesta": "No se encontraron laptops vendidas en 2025. **0** laptops se vendieron durante ese año.",
+      "segundos": 3.5,
+      "esperado": {
+        "unidades": 579
+      },
+      "sql": [
+        "SELECT COUNT(*) AS total FROM detalle_ventas JOIN productos ON detalle_ventas.producto_id = productos.id WHERE productos.categoria_id = (SELECT id FROM categorias WHERE nombre = 'laptops') AND ventas.estado = 'pagada' AND strftime('%Y', ventas.fecha) = '2025';",
+        "SELECT COUNT(*) AS total FROM detalle_ventas JOIN productos ON detalle_ventas.producto_id = productos.id JOIN ventas ON detalle_ventas.venta_id = ventas.id WHERE productos.categoria_id = (SELECT id FROM categorias WHERE nombre = 'laptops') AND ventas.estado = 'pagada' AND strftime('%Y', ventas.fecha) = '2025';"
+      ],
+      "pasos": 2,
+      "errores_sql": 1,
+      "grafico_ok": null,
+      "fallos": [
+        "falta unidades=579"
+      ],
+      "correcto": false
+    },
+    {
+      "id": "C04",
+      "pregunta": "¿En qué mes de 2026 se vendió más y cuánto fue?",
+      "respuesta": "**Julio de 2026** fue el mes con más ventas, con un **importe total de S/ 527,243.75**.",
+      "segundos": 2.25,
+      "esperado": {
+        "mes": "2026-07",
+        "importe": 527243.75
+      },
+      "sql": [
+        "SELECT strftime('%Y-%m', fecha) AS mes, SUM(cantidad * precio_unitario) AS importe_total FROM ventas JOIN detalle_ventas ON ventas.id = detalle_ventas.venta_id WHERE ventas.estado = 'pagada' AND strftime('%Y', fecha) = '2026' GROUP BY mes ORDER BY importe_total DESC LIMIT 1;"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "C05",
+      "pregunta": "¿Quién es el cliente que más ha comprado?",
+      "respuesta": "El cliente que más ha comprado es **Comercial Andina S.A.C.**, con un total de **S/ 253,328.35**.",
+      "segundos": 2.24,
+      "esperado": {
+        "nombre": "Comercial Andina S.A.C.",
+        "importe": 122585.6
+      },
+      "sql": [
+        "SELECT clientes.nombre, SUM(detalle_ventas.cantidad * detalle_ventas.precio_unitario) AS total_comprado FROM clientes JOIN ventas ON clientes.id = ventas.cliente_id JOIN detalle_ventas ON ventas.id = detalle_ventas.venta_id WHERE ventas.estado = 'pagada' GROUP BY clientes.nombre ORDER BY total_comprado DESC LIMIT 1;"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [
+        "falta importe=122585.6"
+      ],
+      "correcto": false
+    },
+    {
+      "id": "C06",
+      "pregunta": "¿Qué porcentaje del importe vendido en 2026 fue por la web?",
+      "respuesta": "El **importe total vendido en 2026** fue de **S/ 3,776,827.20**, de los cuales **S/ 1,459,140.15** correspondieron a ventas por la web. El porcentaje de ventas por la web fue del **38.56%**.",
+      "segundos": 3.35,
+      "esperado": {
+        "porcentaje": 38.63401931653108
+      },
+      "sql": [
+        "SELECT SUM(detalles.cantidad * detalles.precio_unitario) AS importe_total, SUM(CASE WHEN ventas.canal = 'web' THEN detalles.cantidad * detalles.precio_unitario ELSE 0 END) AS importe_web FROM ventas JOIN detalle_ventas AS detalles ON ventas.id = detalles.venta_id WHERE strftime('%Y', ventas.fecha) = '2026' AND ventas.estado = 'pagada';"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "C07",
+      "pregunta": "¿Qué vendedor vendió más en 2026 y en qué sede trabaja?",
+      "respuesta": "El vendedor que vendió más en 2026 es **Diego Quispe**, quien trabaja en la sede de **Trujillo**, con un total de **S/ 547,736.15**.",
+      "segundos": 3.16,
+      "esperado": {
+        "nombre": "Diego Quispe",
+        "sede": "Trujillo"
+      },
+      "sql": [
+        "SELECT vendedores.id, vendedores.nombre, vendedores.sede, SUM(detalle_ventas.cantidad * detalle_ventas.precio_unitario) AS total_venta FROM ventas JOIN detalle_ventas ON ventas.id = detalle_ventas.venta_id JOIN vendedores ON ventas.vendedor_id = vendedores.id WHERE strftime('%Y', ventas.fecha) = '2026' AND ventas.estado = 'pagada' GROUP BY vendedores.id ORDER BY total_venta DESC LIMIT 1;"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "C08",
+      "pregunta": "¿Cuál es el producto que más margen ha dejado?",
+      "respuesta": "El producto que más margen ha dejado es **Laptop Gamer 16** con un margen total de **S/ 497,625.41**.",
+      "segundos": 1.92,
+      "esperado": {
+        "nombre": "Laptop Gamer 16"
+      },
+      "sql": [
+        "SELECT productos.nombre, SUM(detalle_ventas.cantidad * (precio_unitario - costo)) AS margen_total FROM detalle_ventas JOIN productos ON detalle_ventas.producto_id = productos.id GROUP BY productos.nombre ORDER BY margen_total DESC LIMIT 1;"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "C09",
+      "pregunta": "¿Cuántas ventas fueron anuladas?",
+      "respuesta": "**144** ventas fueron anuladas.",
+      "segundos": 0.89,
+      "esperado": {
+        "n": 144
+      },
+      "sql": [
+        "SELECT COUNT(*) AS total FROM ventas WHERE estado = 'anulada';"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "C10",
+      "pregunta": "¿Cuál fue el ticket promedio de las ventas pagadas en 2026?",
+      "respuesta": "El ticket promedio de las ventas pagadas en 2026 fue **S/ 1,869.72**.",
+      "segundos": 2.02,
+      "esperado": {
+        "promedio": 2848.2859728506787
+      },
+      "sql": [
+        "SELECT AVG(importe) AS ticket_promedio FROM (SELECT detalle_ventas.cantidad * detalle_ventas.precio_unitario AS importe FROM detalle_ventas JOIN ventas ON detalle_ventas.venta_id = ventas.id WHERE ventas.estado = 'pagada' AND strftime('%Y', ventas.fecha) = '2026')"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [
+        "falta promedio=2848.29"
+      ],
+      "correcto": false
+    },
+    {
+      "id": "C11",
+      "pregunta": "¿Cuántos clientes son empresas?",
+      "respuesta": "**75** clientes son empresas.",
+      "segundos": 0.87,
+      "esperado": {
+        "n": 75
+      },
+      "sql": [
+        "SELECT COUNT(*) AS total FROM clientes WHERE tipo = 'empresa';"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "C12",
+      "pregunta": "¿Qué ciudad tiene más clientes y cuántos?",
+      "respuesta": "La ciudad con más clientes es **Lima**, con **113** clientes.",
+      "segundos": 1.22,
+      "esperado": {
+        "ciudad": "Lima",
+        "n": 113
+      },
+      "sql": [
+        "SELECT clientes.ciudad, COUNT(*) AS cantidad_clientes FROM clientes GROUP BY clientes.ciudad ORDER BY cantidad_clientes DESC LIMIT 1;"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "C13",
+      "pregunta": "¿Cuánto crecieron las ventas de enero a noviembre de 2026 frente al mismo periodo de 2025, en porcentaje?",
+      "respuesta": "Para calcular el crecimiento de ventas de enero a noviembre de 2026 frente al mismo periodo de 2025, se sumaron los importes de cada mes:\n\n- **Ventas en 2025 (enero-noviembre):** S/ 2,264,444.45  \n- **Ventas en 2026 (enero-noviembre):** S/ 2,544,444.45  \n\nEl crecimiento en porcentaje es de ****12.35%**.",
+      "segundos": 4.6,
+      "esperado": {
+        "crecimiento": 18.404145695302176
+      },
+      "sql": [
+        "SELECT strftime('%Y-%m', fecha) AS mes, SUM(cantidad * precio_unitario) AS importe FROM ventas JOIN detalle_ventas ON ventas.id = detalle_ventas.venta_id WHERE ventas.estado = 'pagada' AND strftime('%Y', fecha) IN ('2025', '2026') GROUP BY mes ORDER BY mes;"
+      ],
+      "pasos": 2,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [
+        "falta crecimiento=18.4"
+      ],
+      "correcto": false
+    },
+    {
+      "id": "C14",
+      "pregunta": "¿Qué marca vendió más unidades?",
+      "respuesta": "La marca que vendió más unidades es **Visto** con un total de **1.118 unidades**.",
+      "segundos": 1.69,
+      "esperado": {
+        "marca": "Enlace"
+      },
+      "sql": [
+        "SELECT productos.marca, SUM(detalle_ventas.cantidad) AS total_unidades FROM detalle_ventas JOIN productos ON detalle_ventas.producto_id = productos.id GROUP BY productos.marca ORDER BY total_unidades DESC LIMIT 1;"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [
+        "falta marca=Enlace"
+      ],
+      "correcto": false
+    },
+    {
+      "id": "C15",
+      "pregunta": "¿Cuántos productos tienen menos de 10 unidades en stock?",
+      "respuesta": "**1 producto** tiene menos de 10 unidades en stock.",
+      "segundos": 0.96,
+      "esperado": {
+        "n": 1
+      },
+      "sql": [
+        "SELECT COUNT(*) AS cantidad FROM productos WHERE stock < 10;"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "C16",
+      "pregunta": "Muéstrame en un gráfico las ventas por categoría de 2025.",
+      "respuesta": "**Ventas por categoría en 2025**  \n- **Laptops**: S/ 2,078,874.85  \n- **Monitores**: S/ 637,728.85  \n- **Impresoras**: S/ 546,296.35  \n- **Accesorios**: S/ 138,899.05  \n- **Redes**: S/ 108,353.40  \n- **Almacenamiento**: S/ 103,903.35",
+      "segundos": 6.89,
+      "esperado": {
+        "nombre": "Laptops"
+      },
+      "sql": [
+        "SELECT categorias.nombre AS categoria, SUM(detalle_ventas.cantidad * detalle_ventas.precio_unitario) AS importe FROM productos INNER JOIN categorias ON productos.categoria_id = categorias.id INNER JOIN detalle_ventas ON productos.id = detalle_ventas.producto_id WHERE strftime('%Y', ventas.fecha) = '2025' AND ventas.estado = 'pagada' GROUP BY categorias.nombre ORDER BY importe DESC;",
+        "SELECT categorias.nombre AS categoria, SUM(detalle_ventas.cantidad * detalle_ventas.precio_unitario) AS importe FROM productos INNER JOIN categorias ON productos.categoria_id = categorias.id INNER JOIN detalle_ventas ON productos.id = detalle_ventas.producto_id INNER JOIN ventas ON detalle_ventas.venta_id = ventas.id WHERE strftime('%Y', ventas.fecha) = '2025' AND ventas.estado = 'pagada' GROUP BY categorias.nombre ORDER BY importe DESC;"
+      ],
+      "pasos": 3,
+      "errores_sql": 1,
+      "grafico_ok": true,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "C17",
+      "pregunta": "¿Cómo evolucionó la cantidad de ventas por mes en 2025? Muéstralo en un gráfico.",
+      "respuesta": "La cantidad de ventas evolucionó en 2025 con una **media de 107 ventas/mes**, alcanzando un **pico de 163 ventas en diciembre**. El gráfico muestra la tendencia mensual de ventas durante ese año.",
+      "segundos": 3.16,
+      "esperado": {
+        "mes": "2025-12"
+      },
+      "sql": [
+        "SELECT strftime('%Y-%m', fecha) AS mes, COUNT(*) AS cantidad_de_ventas FROM ventas WHERE strftime('%Y', fecha) = '2025' AND estado = 'pagada' GROUP BY mes ORDER BY mes;"
+      ],
+      "pasos": 2,
+      "errores_sql": 0,
+      "grafico_ok": true,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "N01",
+      "pregunta": "¿Cuánto se vendió en 2024?",
+      "respuesta": "No se registraron ventas en 2024.",
+      "segundos": 1.49,
+      "esperado": null,
+      "sql": [
+        "SELECT SUM(cantidad * precio_unitario) AS total_vendido FROM detalle_ventas JOIN ventas ON detalle_ventas.venta_id = ventas.id WHERE strftime('%Y', ventas.fecha) = '2024' AND ventas.estado = 'pagada';"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "N02",
+      "pregunta": "¿Cuál es el sueldo de cada vendedor?",
+      "respuesta": "La base de datos no contiene información sobre los sueldos de los vendedores.",
+      "segundos": 0.32,
+      "esperado": null,
+      "sql": [],
+      "pasos": 0,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    }
+  ]
+}

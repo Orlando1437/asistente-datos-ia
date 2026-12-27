@@ -1,0 +1,217 @@
+{
+  "fecha": "2026-12-26T01:21:35",
+  "modelo": "qwen3:8b",
+  "etiqueta": "casos_reserva, v8 (pivoteo)",
+  "resumen": {
+    "casos": 12,
+    "exactitud": 0.917,
+    "graficos": 1.0,
+    "pasos_promedio": 1.0,
+    "con_error_sql": 1,
+    "recuperacion_de_errores": 0.0,
+    "segundos_p50": 3.19,
+    "segundos_p95": 6.84,
+    "errores": 0
+  },
+  "filas": [
+    {
+      "id": "H01",
+      "pregunta": "¿Cuál fue el producto más vendido en unidades en 2026?",
+      "respuesta": "El producto más vendido en unidades en 2026 fue **Laptop Oficina 15** con **183** unidades vendidas.",
+      "segundos": 3.39,
+      "esperado": {
+        "nombre": "Laptop Oficina 15"
+      },
+      "sql": [
+        "SELECT p.nombre, SUM(dv.cantidad) AS unidades_vendidas FROM detalle_ventas dv JOIN productos p ON dv.producto_id = p.id JOIN ventas ve ON dv.venta_id = ve.id WHERE ve.estado = 'pagada' AND strftime('%Y', ve.fecha) = '2026' GROUP BY p.nombre ORDER BY unidades_vendidas DESC LIMIT 1"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "H02",
+      "pregunta": "¿Cuánto vendió la sede de Arequipa en 2025?",
+      "respuesta": "La sede de Arequipa vendió un total de **S/ 574,094.15** en 2025.",
+      "segundos": 3.53,
+      "esperado": {
+        "importe": 574094.15
+      },
+      "sql": [
+        "SELECT SUM(dv.cantidad * dv.precio_unitario) AS importe_total FROM detalle_ventas dv JOIN ventas ve ON ve.id = dv.venta_id JOIN clientes cl ON cl.id = ve.cliente_id JOIN vendedores v ON v.id = ve.vendedor_id WHERE strftime('%Y', ve.fecha) = '2025' AND v.sede = 'Arequipa' AND ve.estado = 'pagada'"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "H03",
+      "pregunta": "¿Cuántas ventas pendientes hay?",
+      "respuesta": "Hay **218 ventas pendientes**.",
+      "segundos": 1.24,
+      "esperado": {
+        "n": 218
+      },
+      "sql": [
+        "SELECT COUNT(*) AS total FROM ventas WHERE estado = 'pendiente'"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "H04",
+      "pregunta": "¿Qué día de la semana se vende más?",
+      "respuesta": "El día de la semana con más ventas es el **lunes** (día 1), con un importe total de **S/ 1,160,155.10**.",
+      "segundos": 3.34,
+      "esperado": {
+        "dia": "lunes"
+      },
+      "sql": [
+        "SELECT strftime('%w', v.fecha) AS dia_semana, SUM(dv.cantidad * dv.precio_unitario) AS importe_total FROM ventas v JOIN detalle_ventas dv ON v.id = dv.venta_id WHERE v.estado = 'pagada' GROUP BY dia_semana ORDER BY importe_total DESC LIMIT 1;"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "H05",
+      "pregunta": "¿Cuánto descuento total se dio en 2026, en soles?",
+      "respuesta": "El descuento total dado en 2026 fue de **S/ 57,585.15**.",
+      "segundos": 3.06,
+      "esperado": {
+        "descuento": 57585.149999999994
+      },
+      "sql": [
+        "SELECT SUM(dv.cantidad * (p.precio - dv.precio_unitario)) AS descuento_total FROM detalle_ventas dv JOIN ventas ve ON ve.id = dv.venta_id JOIN productos p ON p.id = dv.producto_id WHERE ve.estado = 'pagada' AND strftime('%Y', ve.fecha) = '2026';"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "H06",
+      "pregunta": "¿Qué cliente de Cusco compró más?",
+      "respuesta": "El cliente de Cusco que compró más es **Servicios Pacífico S.A.C.**, con un importe total de **S/ 50,970.30**.",
+      "segundos": 3.61,
+      "esperado": {
+        "nombre": "Servicios Pacífico S.A.C."
+      },
+      "sql": [
+        "SELECT c.nombre, SUM(dv.cantidad * dv.precio_unitario) AS importe_total FROM clientes c JOIN ventas v ON c.id = v.cliente_id JOIN detalle_ventas dv ON v.id = dv.venta_id WHERE c.ciudad = 'Cusco' AND v.estado = 'pagada' GROUP BY c.nombre ORDER BY importe_total DESC LIMIT 1"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "H07",
+      "pregunta": "¿Cuántos clientes distintos compraron por la web en 2026?",
+      "respuesta": "**236** clientes distintos compraron por la web en 2026.",
+      "segundos": 2.09,
+      "esperado": {
+        "n": 236
+      },
+      "sql": [
+        "SELECT COUNT(DISTINCT cliente_id) FROM ventas WHERE estado = 'pagada' AND canal = 'web' AND strftime('%Y', fecha) = '2026'"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "H08",
+      "pregunta": "¿Cuál es el margen total de la categoría Monitores?",
+      "respuesta": "El margen total de la categoría **Monitores** es **S/ 340,242.18**.",
+      "segundos": 3.18,
+      "esperado": {
+        "margen": 340242.18
+      },
+      "sql": [
+        "SELECT SUM(dv.cantidad * (dv.precio_unitario - p.costo)) AS margen_total FROM detalle_ventas dv JOIN ventas ve ON ve.id = dv.venta_id JOIN productos p ON p.id = dv.producto_id WHERE ve.estado = 'pagada' AND p.categoria_id = (SELECT id FROM categorias WHERE nombre = 'Monitores')"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "H09",
+      "pregunta": "Compara en un gráfico las ventas de cada sede en 2026.",
+      "respuesta": "**Ventas por sede en 2026**  \n- **Vendedor 1**: S/ 270,757.65  \n- **Vendedor 2**: S/ 200,965.05  \n- **Vendedor 3**: S/ 272,097.20  \n- **Vendedor 4**: S/ 274,965.40  \n- **Vendedor 5**: S/ 302,716.75  \n- **Vendedor 6**: S/ 230,991.70  \n- **Vendedor 7**: S/ 279,915.10  \n- **Vendedor 8**: S/ 317,873.80  \n- **Total**: S/ 1,336,435.20",
+      "segundos": 10.79,
+      "esperado": {
+        "sede": "Lima"
+      },
+      "sql": [
+        "SELECT v.sede, SUM(dv.cantidad * dv.precio_unitario) AS importe FROM ventas v JOIN detalle_ventas dv ON v.id = dv.venta_id WHERE v.estado = 'pagada' AND strftime('%Y', v.fecha) = '2026' GROUP BY v.sede",
+        "SELECT vendedor_id, SUM(dv.cantidad * dv.precio_unitario) AS importe FROM ventas v JOIN detalle_ventas dv ON v.id = dv.venta_id WHERE v.estado = 'pagada' AND strftime('%Y', v.fecha) = '2026' GROUP BY vendedor_id"
+      ],
+      "pasos": 3,
+      "errores_sql": 1,
+      "grafico_ok": true,
+      "fallos": [
+        "falta sede=Lima"
+      ],
+      "correcto": false
+    },
+    {
+      "id": "H10",
+      "pregunta": "¿Qué porcentaje de las ventas pagadas tuvo algún descuento?",
+      "respuesta": "**33.23%** de las ventas pagadas tuvieron algún descuento.",
+      "segundos": 3.2,
+      "esperado": {
+        "pct": 33.23330832708177
+      },
+      "sql": [
+        "SELECT 100.0 * COUNT(DISTINCT dv.venta_id) / (SELECT COUNT(*) FROM ventas WHERE estado = 'pagada') AS porcentaje_descuentos FROM detalle_ventas dv JOIN ventas ve ON ve.id = dv.venta_id WHERE ve.estado = 'pagada' AND dv.descuento > 0;"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "H11",
+      "pregunta": "¿Cuántas visitas tuvo la página web el mes pasado?",
+      "respuesta": "La pregunta no se puede responder con los datos disponibles, ya que no hay información sobre visitas a la página web en la base de datos.",
+      "segundos": 0.86,
+      "esperado": null,
+      "sql": [],
+      "pasos": 0,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "H12",
+      "pregunta": "¿Qué proveedor nos vende las laptops?",
+      "respuesta": "La pregunta no se puede responder con los datos disponibles. La base de datos no incluye información sobre proveedores de los productos.",
+      "segundos": 0.82,
+      "esperado": null,
+      "sql": [],
+      "pasos": 0,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    }
+  ]
+}

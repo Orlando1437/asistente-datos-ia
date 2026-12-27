@@ -1,0 +1,71 @@
+# Asistente de datos con IA. Puertos elegidos con la skill puertos-docker (8000-8025, 5432-5433 y 5171-5180 ya los usan otros proyectos).
+#   docker compose up -d --build   ->  front :5175 · api :8035 · mcp :8099 · db :5434
+# Ollama no va aquí: se reutiliza el de rag-api-ollama (rag-ollama, :11435, con GPU y qwen3:8b).
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: asistente-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:?Falta DB_USER en .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+      POSTGRES_DB: ${DB_NAME:-asistente}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5434}:5432"
+    volumes:
+      - asistente-datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME:-asistente}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Servidor MCP de solo lectura (repo hermano mcp-sql-explorer) sobre la base de ventas ficticia.
+  mcp:
+    build: ../mcp-sql-explorer
+    container_name: asistente-mcp
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: sqlite:////datos/tienda.db
+      MCP_HOSTS_PERMITIDOS: "mcp:*"
+      MAX_FILAS_TOPE: "500"
+    volumes:
+      - ./datos:/datos:ro   # la base se monta de solo lectura: segunda barrera además de la validación del SQL
+    ports:
+      - "127.0.0.1:${MCP_PORT:-8099}:8000"
+
+  api:
+    build: ./service
+    container_name: asistente-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME:-asistente}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11435}
+      OLLAMA_MODELO: ${OLLAMA_MODELO:-qwen3:8b}
+      MCP_URL: http://mcp:8000/mcp
+      RAG_URL: ${RAG_URL-http://host.docker.internal:8020}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5175}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8035}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      mcp:
+        condition: service_started
+
+  front:
+    build:
+      context: ./front
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8035}
+    container_name: asistente-front
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FRONT_PORT:-5175}:80"
+    depends_on:
+      - api
+
+volumes:
+  asistente-datos:

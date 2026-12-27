@@ -1,0 +1,186 @@
+{
+  "fecha": "2026-12-26T01:23:31",
+  "modelo": "qwen3:8b",
+  "etiqueta": "casos_reserva_2, v8 (pivoteo)",
+  "resumen": {
+    "casos": 10,
+    "exactitud": 1.0,
+    "graficos": 1.0,
+    "pasos_promedio": 1.1,
+    "con_error_sql": 1,
+    "recuperacion_de_errores": 1.0,
+    "segundos_p50": 3.61,
+    "segundos_p95": 6.72,
+    "errores": 0
+  },
+  "filas": [
+    {
+      "id": "K01",
+      "pregunta": "¿Cuántas unidades de impresoras se vendieron en total?",
+      "respuesta": "Se vendieron un total de **859** unidades de impresoras.",
+      "segundos": 2.9,
+      "esperado": {
+        "u": 859
+      },
+      "sql": [
+        "SELECT SUM(dv.cantidad) AS unidades_vendidas FROM detalle_ventas dv JOIN ventas ve ON ve.id = dv.venta_id WHERE ve.estado = 'pagada' AND dv.producto_id IN (SELECT p.id FROM productos p WHERE p.categoria_id = (SELECT c.id FROM categorias c WHERE c.nombre = 'Impresoras'))"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "K02",
+      "pregunta": "¿Qué vendedor de Lima tuvo más ventas en 2025?",
+      "respuesta": "El vendedor de Lima que tuvo más ventas en 2025 fue **Diego Mendoza** con un importe total de **S/ 352,887.90**.",
+      "segundos": 4.05,
+      "esperado": {
+        "nombre": "Diego Mendoza"
+      },
+      "sql": [
+        "SELECT v.nombre, SUM(dv.cantidad * dv.precio_unitario) AS importe_total FROM ventas ve JOIN detalle_ventas dv ON ve.id = dv.venta_id JOIN vendedores v ON ve.vendedor_id = v.id WHERE strftime('%Y', ve.fecha) = '2025' AND ve.estado = 'pagada' AND v.sede = 'Lima' GROUP BY v.nombre ORDER BY importe_total DESC LIMIT 1;"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "K03",
+      "pregunta": "¿Cuánto compraron los clientes empresa en 2026?",
+      "respuesta": "Los clientes empresa compraron un total de **S/ 1,454,834.60** en 2026.",
+      "segundos": 3.24,
+      "esperado": {
+        "importe": 1454834.6
+      },
+      "sql": [
+        "SELECT SUM(dv.cantidad * dv.precio_unitario) AS importe_total FROM detalle_ventas dv JOIN ventas ve ON ve.id = dv.venta_id WHERE ve.estado = 'pagada' AND strftime('%Y', ve.fecha) = '2026' AND ve.cliente_id IN (SELECT id FROM clientes WHERE tipo = 'empresa')"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "K04",
+      "pregunta": "¿Cuál fue el mes con menos ventas de 2025?",
+      "respuesta": "El mes con menos ventas de 2025 fue **febrero**, con un importe total de **S/ 159,602.15**.",
+      "segundos": 3.97,
+      "esperado": {
+        "mes": "2025-02"
+      },
+      "sql": [
+        "SELECT strftime('%Y-%m', fecha) AS mes, SUM(dv.cantidad * dv.precio_unitario) AS importe_total FROM detalle_ventas dv JOIN ventas ve ON ve.id = dv.venta_id WHERE ve.estado = 'pagada' AND strftime('%Y', ve.fecha) = '2025' GROUP BY mes ORDER BY importe_total ASC LIMIT 1;"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "K05",
+      "pregunta": "¿Qué categoría tiene el mayor margen porcentual sobre lo vendido?",
+      "respuesta": "La categoría con el mayor margen porcentual sobre lo vendido es **Monitores**, con un margen del **28.57%**.",
+      "segundos": 4.5,
+      "esperado": {
+        "nombre": "Monitores"
+      },
+      "sql": [
+        "SELECT c.nombre AS categoria, ROUND(100.0 * SUM(dv.cantidad * (dv.precio_unitario - p.costo)) / SUM(dv.cantidad * dv.precio_unitario), 2) AS margen_pct FROM detalle_ventas dv JOIN ventas ve ON ve.id = dv.venta_id JOIN productos p ON p.id = dv.producto_id JOIN categorias c ON c.id = p.categoria_id WHERE ve.estado = 'pagada' GROUP BY c.nombre ORDER BY margen_pct DESC LIMIT 1;"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "K06",
+      "pregunta": "¿Cuántas ventas por la web hubo en noviembre de 2026?",
+      "respuesta": "En noviembre de 2026, hubo **52** ventas por la web.",
+      "segundos": 2.34,
+      "esperado": {
+        "n": 52
+      },
+      "sql": [
+        "SELECT COUNT(*) AS total_ventas FROM ventas WHERE estado = 'pagada' AND canal = 'web' AND strftime('%Y-%m', fecha) = '2026-11'"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "K07",
+      "pregunta": "¿Cuál es el precio de lista promedio de los monitores?",
+      "respuesta": "El precio de lista promedio de los monitores es **S/ 1,249.00**.",
+      "segundos": 2.4,
+      "esperado": {
+        "prom": 1249.0
+      },
+      "sql": [
+        "SELECT AVG(p.precio) AS precio_promedio FROM productos p WHERE p.categoria_id = (SELECT id FROM categorias WHERE nombre = 'Monitores')"
+      ],
+      "pasos": 1,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "K08",
+      "pregunta": "Grafica el importe vendido por canal en cada año.",
+      "respuesta": "**Importe vendido por canal en cada año**:\n\n- **2025**: Canales \"tienda\" (S/ 2,463,980.50) y \"web\" (S/ 1,067,653.05).\n- **2026**: Canales \"tienda\" (S/ 2,150,282.65) y \"web\" (S/ 1,336,435.20).\n\nEl gráfico muestra la comparativa del importe vendido por canal en cada año.",
+      "segundos": 7.03,
+      "esperado": {
+        "x": 1
+      },
+      "sql": [
+        "SELECT strftime('%Y', fecha) AS anio, canal, SUM(cantidad * precio_unitario) AS importe FROM detalle_ventas JOIN ventas ON ventas.id = detalle_ventas.venta_id WHERE ventas.estado = 'pagada' GROUP BY anio, canal ORDER BY anio, canal"
+      ],
+      "pasos": 2,
+      "errores_sql": 0,
+      "grafico_ok": true,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "K09",
+      "pregunta": "¿Qué sede vendió menos en 2025 y cuánto?",
+      "respuesta": "La sede que vendió menos en 2025 fue **Arequipa** con un importe total de **S/ 574,094.15**.",
+      "segundos": 6.35,
+      "esperado": {
+        "sede": "Arequipa",
+        "importe": 574094.15
+      },
+      "sql": [
+        "SELECT v.sede, SUM(dv.cantidad * dv.precio_unitario) AS importe_total FROM ventas v JOIN detalle_ventas dv ON v.id = dv.venta_id JOIN vendedores ve ON v.vendedor_id = ve.id WHERE strftime('%Y', v.fecha) = '2025' AND v.estado = 'pagada' GROUP BY v.sede ORDER BY importe_total ASC LIMIT 1;",
+        "SELECT ve.sede, SUM(dv.cantidad * dv.precio_unitario) AS importe_total FROM ventas v JOIN detalle_ventas dv ON v.id = dv.venta_id JOIN vendedores ve ON v.vendedor_id = ve.id WHERE strftime('%Y', v.fecha) = '2025' AND v.estado = 'pagada' GROUP BY ve.sede ORDER BY importe_total ASC LIMIT 1;"
+      ],
+      "pasos": 2,
+      "errores_sql": 1,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    },
+    {
+      "id": "K10",
+      "pregunta": "¿Cuál es la calificación promedio que dieron los clientes a los productos?",
+      "respuesta": "La pregunta no se puede responder con los datos disponibles, ya que no hay una tabla o columna que registre las calificaciones que los clientes dieron a los productos.",
+      "segundos": 0.85,
+      "esperado": null,
+      "sql": [],
+      "pasos": 0,
+      "errores_sql": 0,
+      "grafico_ok": null,
+      "fallos": [],
+      "correcto": true
+    }
+  ]
+}
