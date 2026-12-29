@@ -179,8 +179,10 @@ class Herramientas:
             for tabla, cols in self.columnas.items():
                 if columna not in cols:
                     continue
+                # tabla y columna salen del esquema real (identificadores \w+), no del modelo; el MCP solo permite SELECT.
                 r = self.mcp.llamar("ejecutar_consulta", {
-                    "sql": f"SELECT DISTINCT {columna} FROM {tabla}", "limite": MAX_VALORES_REVISADOS})
+                    "sql": f"SELECT DISTINCT {columna} FROM {tabla}",  # nosec B608
+                    "limite": MAX_VALORES_REVISADOS})
                 if not r.ok:
                     continue
                 valores = [str(f[0]) for f in r.datos.get("filas", []) if f and f[0] is not None]
